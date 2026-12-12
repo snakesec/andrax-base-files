@@ -4,7 +4,23 @@ if [[ "$EUID" -ne 0 ]]; then
     exit 1
 fi
 
-if grep -q 'androidboot' /proc/cmdline; then
+is_android_host() {
+    if grep -q 'androidboot' /proc/cmdline /proc/bootconfig 2>/dev/null; then
+        return 0
+    fi
+
+    if [ -e /dev/binder ] || [ -e /dev/hwbinder ]; then
+        return 0
+    fi
+
+    return 1
+}
+
+if is_android_host; then
+    echo "Running on Android host"
+fi
+
+if is_android_host; then
     if [[ "$1" == "--keys-only" ]]; then
         cat /opt/ANDRAX/dumpkeys/keymap-keys-only.map
     elif [[ "$1" == "--long-info" ]]; then

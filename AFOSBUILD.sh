@@ -6,7 +6,7 @@ chmod 777 /etc/os-release
 NEW_VERSION=$(grep -o '[0-9]\+' /version | head -n 1)
 CODENAME=$(grep -o -m 1 '[A-Z]\+' /codename | tr -d '\n')
 
-# Fallback in case /version invalid
+# Fallback in case /version is invalid
 if [[ -z "$NEW_VERSION" ]]; then
 	NEW_VERSION=2001
   echo -n "2001" > /version
@@ -144,7 +144,7 @@ else
     exit 1
   fi
 
-  cp -Rf .fluxbox /home/andrax/
+  cp -Rf fluxbox /home/andrax/
   chown -R andrax:andrax /home/andrax/.fluxbox
   chmod -R 755 /home/andrax/.fluxbox
 
@@ -166,6 +166,24 @@ else
   then
     # Result is OK! Just continue...
     echo "Setup VNC... PASS!"
+  else
+    # houston we have a problem
+    exit 1
+  fi
+
+  mkdir -p /usr/local/share/fonts/
+
+  find "FONTS/" -type f -iname '*.ttf' -exec cp -f {} "/usr/local/share/fonts/" \;
+
+  chmod 755 /usr/local/share/fonts/
+  chmod 644 /usr/local/share/fonts/*.ttf
+
+  fc-cache -f /usr/local/share/fonts
+
+  if [ $? -eq 0 ]
+  then
+    # Result is OK! Just continue...
+    echo "Copy FONTS... PASS!"
   else
     # houston we have a problem
     exit 1
